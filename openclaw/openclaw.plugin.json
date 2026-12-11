@@ -1,0 +1,25 @@
+{
+  "id": "agentsentinel",
+  "name": "AgentSentinel",
+  "description": "Caps what your agent can spend and blocks destructive actions. Free, local, no account.",
+  "version": "0.1.0",
+  "categories": ["security"],
+  "activation": {
+    "onCapabilities": ["hook"]
+  },
+  "cliCommands": [
+    {
+      "name": "agentsentinel",
+      "description": "AgentSentinel: sign in, status, self-test and telemetry",
+      "hasSubcommands": true
+    }
+  ],
+  "contracts": {
+    "trustedToolPolicies": ["agentsentinel"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

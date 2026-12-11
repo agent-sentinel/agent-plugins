@@ -1,0 +1,13 @@
+{
+  "name": "agentsentinel",
+  "owner": {"name": "AgentSentinel"},
+  "description": "AgentSentinel plugins for coding agents. macOS and Linux; Windows not supported yet.",
+  "plugins": [
+    {
+      "name": "agentsentinel",
+      "source": "./plugins/cursor",
+      "description": "Caps what your agent can spend and blocks destructive actions. Free, local, no account.",
+      "version": "0.1.0"
+    }
+  ]
+}

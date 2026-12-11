@@ -1,0 +1,329 @@
+#!/bin/sh
+# AgentSentinel plugin launcher (POSIX sh; works in dash and busybox).
+#
+# Runs the bundled local core with an isolated Python (-I: no cwd, no PYTHON* variables,
+# no user site; -S: no site-packages, so an installed SDK never shadows the pinned copy).
+# run.py exits 3 when Python is older than 3.9 or the bundle cannot be imported; with no
+# usable Python at all, the fallback below keeps the fail rule: only reads and web are
+# allowed, everything else is denied in the harness's own format.
+
+MSG='AgentSentinel needs Python 3.9+ to check this action, so it was blocked. Install Python 3.9 or newer.'
+
+# Resolve symlinks so the vendor directory is found next to the real launcher.
+self=$0
+while [ -L "$self" ]; do
+  case $self in */*) d=${self%/*} ;; *) d=. ;; esac
+  link=$(readlink "$self") || break
+  case $link in /*) self=$link ;; *) self=$d/$link ;; esac
+done
+case $self in */*) bindir=${self%/*} ;; *) bindir=. ;; esac
+run=$bindir/../vendor/run.py
+
+fallback() {
+  # $input holds the buffered stdin (check only).
+  sub=$1
+  harness=
+  prev=
+  for a in "$@"; do
+    [ "$prev" = "--harness" ] && harness=$a
+    case $a in --harness=*) harness=${a#--harness=} ;; esac
+    prev=$a
+  done
+
+  case $sub in
+    usage) exit 0 ;;
+    check) ;;
+    *) printf '%s\n' "$MSG" >&2; exit 2 ;;
+  esac
+
+  case $harness in
+    claude-code|codex|cursor|grok-build|hermes|generic|openclaw) ;;
+    *) printf '%s\n' "agentsentinel: unknown or missing --harness; blocked. $MSG" >&2; exit 2 ;;
+  esac
+
+  allow=0
+  keyre='"(tool_name|toolName|tool)"[[:space:]]*:'
+  tools=$(printf '%s\n' "$input" |
+    grep -oE "$keyre"'[[:space:]]*"[^"]*"' |
+    sed 's/^[^:]*:[[:space:]]*"//; s/"$//')
+  # A key whose value was not read in full (split across lines) or is empty: deny.
+  nkeys=$(printf '%s\n' "$input" | grep -oE "$keyre" | grep -c '')
+  nvals=$(printf '%s\n' "$tools" | grep -c '[^[:space:]]')
+  [ -n "$tools" ] && [ "$nkeys" = "$nvals" ] || tools=
+  if [ -n "$tools" ] && [ "$(printf '%s\n' "$tools" | grep -c '')" != "$nvals" ]; then tools=; fi
+  # Cursor shell and MCP events carry no read-only tool: always deny.
+  if printf '%s\n' "$input" |
+    grep -qE '"hook_event_name"[[:space:]]*:[[:space:]]*"before(Shell|MCP)Execution"'; then
+    tools=
+  fi
+  if [ -n "$tools" ]; then
+    allow=1
+    set -f
+    oldifs=$IFS
+    IFS='
+'
+    for t in $tools; do
+      case $t in
+        Read|Grep|Glob|LS|WebFetch|WebSearch|read_file|search_files|read|web_fetch) ;;
+        *) allow=0 ;;
+      esac
+    done
+    IFS=$oldifs
+    set +f
+  fi
+
+  nulls='"rule_id": null, "limit": null, "remaining": null, "next_step": null'
+  if [ "$allow" = 1 ]; then
+    case $harness in
+      # Cursor's failClosed hooks block on empty output; an empty object is "no opinion".
+      cursor) printf '%s\n' '{}' ;;
+      generic|openclaw)
+        printf '%s\n' "{\"decision\": \"allow\", \"reason_code\": \"evaluation_failed\", \"message\": \"Allowed: a read.\", $nulls, \"warnings\": [\"$MSG\"]}" ;;
+    esac
+    exit 0
+  fi
+  deny_out "$harness" "$MSG" evaluation_failed
+}
+
+# deny_out HARNESS TEXT REASON_CODE: print the harness's deny answer and exit the way it blocks.
+deny_out() {
+  nulls='"rule_id": null, "limit": null, "remaining": null, "next_step": null'
+  case $1 in
+    claude-code|codex)
+      printf '%s\n' "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"$2\"}}" ;;
+    cursor)
+      printf '%s\n' "{\"permission\": \"deny\", \"user_message\": \"$2\", \"agent_message\": \"$2\"}" ;;
+    grok-build)
+      printf '%s\n' "{\"decision\": \"deny\", \"reason\": \"$2\"}"
+      exit 2 ;;
+    hermes)
+      printf '%s\n' "{\"action\": \"block\", \"message\": \"$2\"}" ;;
+    generic|openclaw)
+      printf '%s\n' "{\"decision\": \"deny\", \"reason_code\": \"$3\", \"message\": \"$2\", $nulls, \"warnings\": []}" ;;
+    *)
+      printf '%s\n' "agentsentinel: unknown or missing --harness; blocked. $2" >&2
+      exit 2 ;;
+  esac
+  exit 0
+}
+
+harness_of() {
+  h=
+  prev=
+  for a in "$@"; do
+    [ "$prev" = "--harness" ] && h=$a
+    case $a in --harness=*) h=${a#--harness=} ;; esac
+    prev=$a
+  done
+  printf '%s' "$h"
+}
+
+# Only an answer counts: exit 0 or 2 from the interpreter (2 is a block everywhere). Any other
+# code (3 = too old or broken bundle, 1/127/137 = a stub, a shim, an OOM kill) means no answer,
+# so the next interpreter runs, then the fallback. stdin is buffered once and replayed.
+# Bytecode cache: inside the protected state dir (computed like agentsentinel_local.paths.state_dir;
+# the self-tamper rule guards that dir), and only when it is an absolute path. A relative value
+# would put the cache under the repo's cwd, where a planted .pyc could run; then no cache at all.
+cache=
+if [ -n "${AGENTSENTINEL_STATE_DIR:-}" ]; then
+  statedir=$AGENTSENTINEL_STATE_DIR
+elif [ -n "${HOME:-}" ]; then
+  statedir=$HOME/.local/state/agentsentinel
+else
+  statedir=
+fi
+case $statedir in
+  /*) cache=$statedir/pycache ;;
+esac
+
+runpy() {
+  py=$1
+  shift
+  if [ -n "$cache" ]; then
+    "$py" -I -S -X "pycache_prefix=$cache" "$run" "$@"
+  else
+    "$py" -I -S "$run" "$@"
+  fi
+}
+
+# ---- check under a watchdog ---------------------------------------------------------------
+# One budget for the whole check (reading stdin and every interpreter): BUDGET seconds from
+# launcher start. A stall is not a missing Python, so on expiry every tool is denied, reads
+# included. Each step runs in the background with its output in private per-call files; a
+# background watchdog (sleep, then signal this shell, which kills the running step) is stopped
+# as soon as the check answers, so a normal check never waits for it. The running step's pid
+# lives only in a shell variable.
+#
+# Per-call files live in a private directory: <state dir>/run, created owner-only and then
+# verified to be a directory, not a symlink, and owned by this user ([ -O ]; a shell whose test
+# lacks -O fails the check, which is safe). Otherwise, or when the state dir is not absolute,
+# a fresh mktemp -d (random name, 0700). noclobber (set -C) is not enough on its own: it still
+# opens an existing FIFO or device, or a symlink to one. So a name that already exists must be
+# a regular file (a stale one from a killed run is removed), and after creation each file must
+# be a regular file and not a symlink; anything else is a deny. Removal runs detached on every
+# exit (output closed, so the harness does not wait for it); answers are printed with builtins.
+BUDGET=4
+SLOW='AgentSentinel took too long to check this action, so it was blocked. Retry.'
+
+too_slow() {
+  deny_out "$(harness_of "$@")" "$SLOW" evaluation_timeout
+}
+
+# private_dir DIR: DIR exists (made 0700 if new), is a real directory and is ours. chmod runs
+# only on creation (an exec per call costs milliseconds); only its owner or root can loosen
+# an existing dir's mode, and [ -O ] has just checked the owner.
+private_dir() {
+  if [ ! -d "$1" ]; then
+    (umask 077; mkdir -p "$1") 2>/dev/null || return 1
+    [ -d "$1" ] && [ ! -L "$1" ] && [ -O "$1" ] 2>/dev/null && chmod 700 "$1" 2>/dev/null
+    return
+  fi
+  [ ! -L "$1" ] && [ -O "$1" ] 2>/dev/null
+}
+
+regular() {
+  [ -f "$1" ] && [ ! -L "$1" ]
+}
+
+# per_call_files PREFIX: PREFIX.in .out .err as fresh owner-only regular files, or fail.
+per_call_files() {
+  for f in "$1.in" "$1.out" "$1.err"; do
+    if [ -e "$f" ] || [ -L "$f" ]; then
+      regular "$f" && rm -f "$f" 2>/dev/null || return 1
+    fi
+  done
+  (umask 077; set -C; : > "$1.in" && : > "$1.out" && : > "$1.err") 2>/dev/null || return 1
+  regular "$1.in" && regular "$1.out" && regular "$1.err"
+}
+
+cleanup() {
+  [ -n "${watchdog:-}" ] && kill "$watchdog" 2>/dev/null
+  if [ -n "${workdir:-}" ]; then
+    rm -rf "$workdir" </dev/null >/dev/null 2>&1 &
+  elif [ -n "${work:-}" ]; then
+    rm -f "$work.in" "$work.out" "$work.err" </dev/null >/dev/null 2>&1 &
+  fi
+}
+
+emit() {
+  while IFS= read -r l || [ -n "$l" ]; do printf '%s\n' "$l"; done < "$1"
+}
+
+# The watchdog sends USR1 on expiry: mark it and kill the running step (and its children).
+expired=
+step=
+on_expire() {
+  expired=1
+  if [ -n "$step" ]; then
+    command -v pkill >/dev/null 2>&1 && pkill -KILL -P "$step" 2>/dev/null
+    kill -KILL "$step" 2>/dev/null
+  fi
+}
+
+# started PID: wait for a background step. A trapped USR1 interrupts the wait.
+started() {
+  step=$1
+  # Expired before $step was set (between steps): kill this step now.
+  [ -n "$expired" ] && on_expire
+  wait "$1" 2>/dev/null  # no "Killed" job notice on stderr: Grok may show stderr as the reason
+  rc=$?
+  step=
+  return "$rc"
+}
+
+check_watched() {
+  trap cleanup EXIT
+  trap 'exit 2' HUP INT TERM
+  trap on_expire USR1
+  parent=$$
+  (
+    trap 'kill "$s" 2>/dev/null; exit 0' TERM
+    sleep "$BUDGET" &
+    s=$!
+    wait "$s" || exit 0
+    kill -USR1 "$parent"
+  ) </dev/null >/dev/null 2>&1 &
+  watchdog=$!
+
+  exec 3<&0
+  cat <&3 > "$work.in" &
+  started $!
+  exec 3<&-
+  [ -n "$expired" ] && too_slow "$@"
+
+  for py in python3 python; do
+    command -v "$py" >/dev/null 2>&1 || continue
+    if [ -n "$cache" ]; then
+      "$py" -I -S -X "pycache_prefix=$cache" "$run" "$@" < "$work.in" > "$work.out" 2> "$work.err" &
+    else
+      "$py" -I -S "$run" "$@" < "$work.in" > "$work.out" 2> "$work.err" &
+    fi
+    started $!
+    rc=$?
+    [ -n "$expired" ] && too_slow "$@"
+    # stderr goes to a file, not ours: a stray child of a killed interpreter must not hold
+    # the harness's pipe open. Replayed only when there is any.
+    [ -s "$work.err" ] && emit "$work.err" >&2
+    case $rc in
+      0|2) emit "$work.out"; exit "$rc" ;;
+    esac
+  done
+  [ -n "$expired" ] && too_slow "$@"
+  input=$(cat "$work.in")
+  fallback "$@"
+}
+
+PLANTED='AgentSentinel could not set up a private place to check this action, so it was blocked. Retry.'
+
+if [ "$1" = check ]; then
+  work=
+  workdir=
+  case $statedir in
+    /*) private_dir "$statedir/run" && work=$statedir/run/$$ ;;
+  esac
+  if [ -z "$work" ]; then
+    workdir=$(mktemp -d 2>/dev/null) && [ -d "$workdir" ] && private_dir "$workdir" && work=$workdir/w
+  fi
+  if [ -n "$work" ]; then
+    if per_call_files "$work"; then
+      check_watched "$@"
+    fi
+    # A name that is not (or did not stay) a plain file of ours: never read or write it.
+    trap cleanup EXIT
+    deny_out "$(harness_of "$@")" "$PLANTED" evaluation_failed
+  fi
+  # No private directory at all (no writable state dir and no mktemp): run unwatched below;
+  # errors there still fail closed.
+  [ -n "$workdir" ] && rm -rf "$workdir"
+  work=
+  workdir=
+fi
+
+case $1 in
+  check|usage)
+    input=$(cat)
+    for py in python3 python; do
+      command -v "$py" >/dev/null 2>&1 || continue
+      out=$(printf '%s\n' "$input" | runpy "$py" "$@")
+      rc=$?
+      if [ "$1" = usage ]; then
+        [ "$rc" -eq 0 ] && exit 0
+        continue
+      fi
+      case $rc in
+        0|2) [ -n "$out" ] && printf '%s\n' "$out"; exit "$rc" ;;
+      esac
+    done
+    fallback "$@"
+    ;;
+esac
+
+# Other subcommands: the interpreter's own exit code, except 3 (no suitable Python).
+for py in python3 python; do
+  command -v "$py" >/dev/null 2>&1 || continue
+  runpy "$py" "$@"
+  rc=$?
+  [ "$rc" -eq 3 ] || exit "$rc"
+done
+
+fallback "$@"

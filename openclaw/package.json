@@ -1,0 +1,50 @@
+{
+  "name": "agentsentinel-openclaw",
+  "version": "0.1.0",
+  "description": "Caps what your agent can spend and blocks destructive actions. Free, local, no account.",
+  "license": "MIT",
+  "type": "module",
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "dist/",
+    "src/",
+    "libexec/agentsentinel",
+    "vendor/",
+    "openclaw.plugin.json",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json",
+    "check-types": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "eslint": "^9.39.5",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "openclaw": {
+    "extensions": [
+      "./src/index.ts"
+    ],
+    "runtimeExtensions": [
+      "./dist/index.js"
+    ],
+    "compat": {
+      "pluginApi": ">=2026.12.7"
+    },
+    "install": {
+      "minHostVersion": ">=2026.12.7"
+    },
+    "build": {
+      "openclawVersion": "2026.12.7",
+      "pluginSdkVersion": "2026.12.7"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "agentsentinel",
+  "interface": {"displayName": "AgentSentinel"},
+  "plugins": [
+    {
+      "name": "agentsentinel",
+      "source": {"source": "local", "path": "./plugins/codex"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_USE"},
+      "category": "security"
+    }
+  ]
+}

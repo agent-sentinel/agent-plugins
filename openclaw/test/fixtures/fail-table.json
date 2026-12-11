@@ -1,0 +1,751 @@
+{
+  "_generated_by": "scripts/gen-openclaw-fail-table.py from engine.fail_decision; do not edit",
+  "safe_fail_kinds": [
+    "file_read",
+    "web"
+  ],
+  "value_keys": [
+    "amount",
+    "price",
+    "total",
+    "value"
+  ],
+  "risky_tool_globs": [
+    "*delete_database*",
+    "*drop_database*",
+    "*delete_volume*",
+    "*refund*",
+    "*payout*",
+    "*transfer*",
+    "*payment*",
+    "*charge*"
+  ],
+  "config_dir": "/srv/as-cfg/AgentSentinel.d",
+  "tool_kinds": {
+    "exec": "shell",
+    "apply_patch": "file_write",
+    "read": "file_read",
+    "web_fetch": "web"
+  },
+  "path_args": [
+    "file_path",
+    "path",
+    "filename",
+    "target"
+  ],
+  "content_args": [
+    "content",
+    "contents",
+    "patch",
+    "new_string",
+    "text"
+  ],
+  "shell_args": [
+    "command",
+    "cmd"
+  ],
+  "cases": [
+    {
+      "tool": "read",
+      "params": {
+        "path": "a.txt"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "Read",
+      "params": {
+        "path": "a.txt"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "READ",
+      "params": {},
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "web_fetch",
+      "params": {
+        "url": "https://example.com"
+      },
+      "kind": "web",
+      "decision": "allow"
+    },
+    {
+      "tool": "WEB_FETCH",
+      "params": {
+        "url": "https://example.com"
+      },
+      "kind": "web",
+      "decision": "allow"
+    },
+    {
+      "tool": "exec",
+      "params": {
+        "command": "ls"
+      },
+      "kind": "shell",
+      "decision": "deny"
+    },
+    {
+      "tool": "Exec",
+      "params": {
+        "command": "ls"
+      },
+      "kind": "shell",
+      "decision": "deny"
+    },
+    {
+      "tool": "apply_patch",
+      "params": {
+        "patch": "*** Begin Patch"
+      },
+      "kind": "file_write",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "amount": 5
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "Amount": 5
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "TOTAL": 5
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "web_fetch",
+      "params": {
+        "url": "u",
+        "price": 1
+      },
+      "kind": "web",
+      "decision": "deny"
+    },
+    {
+      "tool": "web_fetch",
+      "params": {
+        "url": "u",
+        "value": "x"
+      },
+      "kind": "web",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "amounts": 5
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "nested": {
+          "amount": 5
+        }
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": null,
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": "not json",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": "{\"path\": \"a.txt\"}",
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": "{\"path\": \"a\", \"amount\": 1}",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": "[\"a\"]",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": [
+        "a"
+      ],
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": 7,
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "web_fetch",
+      "params": true,
+      "kind": "web",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {},
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "command": "ls"
+      },
+      "kind": "shell",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "cmd": "ls"
+      },
+      "kind": "shell",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "command": 5
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "path": "a",
+        "content": "x"
+      },
+      "kind": "file_write",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "file_path": "a",
+        "new_string": "x"
+      },
+      "kind": "file_write",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "target": "a",
+        "text": null
+      },
+      "kind": "file_write",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": {
+        "path": "a"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "unknown_tool",
+      "params": "rm -rf /",
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "mcp__github__create_issue",
+      "params": {},
+      "kind": "mcp",
+      "decision": "deny"
+    },
+    {
+      "tool": "mcp__fs__read_file",
+      "params": {
+        "path": "a"
+      },
+      "kind": "mcp",
+      "decision": "deny"
+    },
+    {
+      "tool": "refund_payment",
+      "params": {},
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "read_refund",
+      "params": {
+        "path": "a"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "delete_volume",
+      "params": {},
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "message",
+      "params": {
+        "action": "reply"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "web_search",
+      "params": {
+        "query": "x"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "browser",
+      "params": {
+        "url": "u"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/SRV/AS-CFG/AGENTSENTINEL.D/KEY"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d//key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/./key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/x/../key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/*"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/policy.yaml"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/srv/as-cfg/AgentSentinel.d/keys"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "'/srv/as-cfg/AgentSentinel.d/key'"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "~/.config/agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config/agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config/agentsentinel"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "cat /home/u/.config/agentsentinel"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config/agentsentinel/sub"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config/agentsentinel/k*"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "C:\\Users\\u\\AppData\\Roaming\\agentsentinel\\key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/my-agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/agentsentinel/key.txt"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/agentsentinel/keyring"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/agentsentinel/key/x"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/\u00e9agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/\ud835\udc00agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo/agentsentinel/key\ud835\udc00"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "nested": [
+          {
+            "deep": "/srv/as-cfg/AgentSentinel.d/key"
+          }
+        ]
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "notes": "see /srv/as-cfg/AgentSentinel.d/key today"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a",
+        "notes": "see /srv/as-cfg/AgentSentinel.d today"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "web_fetch",
+      "params": {
+        "url": "file:///srv/as-cfg/AgentSentinel.d/key"
+      },
+      "kind": "web",
+      "decision": "deny"
+    },
+    {
+      "tool": "web_fetch",
+      "params": {
+        "url": "https://example.com/agentsentinel/key"
+      },
+      "kind": "web",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": "{\"path\": \"/srv/as-cfg/AgentSentinel.d/key\"}",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "*",
+        "path": "/srv/as-cfg/AgentSentinel.d"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "key",
+        "path": "/srv/as-cfg/AgentSentinel.d"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "agentsentinel/key",
+        "path": "/repo"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "key",
+        "path": "/repo"
+      },
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config",
+        "glob": "agentsentinel/*"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/home/u/.config",
+        "include": "agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo",
+        "glob": "agentsentinel/key"
+      },
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "/repo",
+        "include": "*.py"
+      },
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a.txt"
+      },
+      "cwd": "/srv/as-cfg/AgentSentinel.d",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a.txt"
+      },
+      "cwd": "/srv/as-cfg/AgentSentinel.d/",
+      "kind": "file_read",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "path": "a.txt"
+      },
+      "cwd": "/repo",
+      "kind": "file_read",
+      "decision": "allow"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "key"
+      },
+      "cwd": "/srv/as-cfg/AgentSentinel.d",
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "*"
+      },
+      "cwd": "/home/u/.config",
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "glob",
+      "params": {
+        "pattern": "agentsentinel/*"
+      },
+      "cwd": "/home/u/.config",
+      "kind": "other",
+      "decision": "deny"
+    },
+    {
+      "tool": "read",
+      "params": {
+        "glob": "key"
+      },
+      "cwd": "/srv/as-cfg/AgentSentinel.d",
+      "kind": "file_read",
+      "decision": "deny"
+    }
+  ]
+}

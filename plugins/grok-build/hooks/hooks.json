@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${GROK_PLUGIN_ROOT}\"/libexec/agentsentinel check --harness grok-build",
+            "timeout": 5,
+            "failClosed": true
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${GROK_PLUGIN_ROOT}\"/libexec/agentsentinel status --first-run --harness grok-build",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
