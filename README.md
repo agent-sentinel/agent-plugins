@@ -1,6 +1,6 @@
 # AgentSentinel agent plugins
 
-Free plugins that put AgentSentinel's spend and safety rules in front of every tool call your coding agent makes. Each plugin runs the same local core, so the same rules apply in every agent.
+Free plugins that put AgentSentinel's spend and safety rules in front of the tool calls your coding agent's hooks see. Each plugin runs the same local core, so the same rules apply in every agent.
 
 The plugins run on macOS and Linux. Windows is not supported yet: it has not been tested.
 
@@ -27,7 +27,7 @@ To get `<path>`, copy the full quoted path from the "AgentSentinel is on" messag
 - **Grok Build:** `~/.grok/installed-plugins/` (under `GROK_HOME` if you set it), in the folder for the AgentSentinel plugin.
 - **Cursor:** `~/.cursor/plugins/cache/`, in the folder for the AgentSentinel plugin. Cursor has no session-start message, so look here or copy the path from a message.
 
-The doctor confirms the hook is installed and turned on, and that each default rule blocks. For Hermes it looks in `HERMES_HOME` (or `~/.hermes`) and reads `plugins.enabled` and `plugins.disabled` from Hermes's `config.yaml`. After the next SDK release, `pipx install agentsentinel-sdk` gives the same commands the short name `agentsentinel-runtime`.
+The doctor confirms the hook is installed and turned on, and that each default rule blocks. For Hermes it looks in `HERMES_HOME` (or `~/.hermes`) and reads `plugins.enabled` and `plugins.disabled` from Hermes's `config.yaml`. `pipx install agentsentinel-sdk` gives the same commands the short name `agentsentinel-runtime`.
 
 AgentSentinel blocks your agent from running the commands that change AgentSentinel itself (`allow-once`, `login`, `logout`, `telemetry`, `init`). This guards against mistakes. It is not a boundary against an agent that works around it. `allow-once`, `logout` and `telemetry on|off` also need you at an interactive terminal. Run these commands yourself.
 
