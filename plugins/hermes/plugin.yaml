@@ -1,5 +1,5 @@
 name: agentsentinel
-version: "0.1.1"
+version: "0.1.2"
 description: "Caps what your agent can spend and blocks destructive actions. Free, local, no account."
 provides_hooks:
   - pre_tool_call

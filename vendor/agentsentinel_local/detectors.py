@@ -676,9 +676,10 @@ def detect(call: ToolCall, policy: Any) -> list[Finding]:
         rule = "delete-volume" if "volume" in glob.lower() else (
             "delete-database" if "database" in glob.lower() or "db" in glob.lower() else "deny-tool"
         )
-        emit(rule, "tool name matches a deny.tools entry", "deny", always=rule == "deny-tool")
+        # An explicit list is enforced on its own: turning a built-in off never disables it.
+        emit(rule, "tool name matches a deny.tools entry", "deny", always=True)
     if _matches(call.tool, policy.approve_tools) is not None:
-        emit("payment", "tool name matches an approve.tools entry")
+        emit("payment", "tool name matches an approve.tools entry", "approve", always=True)
 
     for text in () if call.kind in _SQL_SKIP_KINDS else _iter_strings(call.args):
         if len(text) > _MAX_SCAN:
