@@ -1,6 +1,6 @@
 {
   "name": "agentsentinel-openclaw",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Caps what your agent can spend and blocks destructive actions. Free, local, no account.",
   "license": "MIT",
   "type": "module",

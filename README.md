@@ -53,10 +53,7 @@ The plugin adds `hermes agentsentinel status`, `login`, `logout`, `telemetry on|
 
 ## What happens if Python is missing
 
-The plugin fails closed. Without a usable Python, it still answers every tool call, using your agent's own deny format:
-
-- Reads and web fetches are allowed, unchecked: without Python nothing inspects them, so even a read of AgentSentinel's sign-in key goes ahead. On Cursor, shell commands and MCP tool calls are always blocked until Python is installed; reads are allowed.
-- Shell commands, file writes, MCP tools and anything it does not recognise are blocked, with the message "AgentSentinel needs Python 3.9+ to check this action, so it was blocked. Install Python 3.9 or newer."
+The plugin fails closed. Without a usable Python nothing can be checked, so every tool call is blocked, reads and web fetches included, in your agent's own deny format, with the message "AgentSentinel needs Python 3.9+ to check this action, so it was blocked. Install Python 3.9 or newer."
 
 Install Python 3.9 or newer and the full rules apply again. The same applies when `python3` is present but broken (for example a placeholder that only prompts you to install developer tools).
 

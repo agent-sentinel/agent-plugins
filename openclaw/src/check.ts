@@ -198,7 +198,14 @@ export async function runCheck(call: CheckCall, options: RunOptions = {}): Promi
     };
   }
   if (outcome.code !== 0) return failDecision(call.tool, call.args, `exit code ${outcome.code}`, failOptions);
-  return parseDecision(outcome.stdout) ?? failDecision(call.tool, call.args, "unreadable answer", failOptions);
+  const parsed = parseDecision(outcome.stdout);
+  if (!parsed) return failDecision(call.tool, call.args, "unreadable answer", failOptions);
+  // An allow given because the rules could not run is never taken on the launcher's word:
+  // this plugin's own fail rule decides it again (it protects the sign-in key too).
+  if (parsed.decision === "allow" && parsed.reason_code === "evaluation_failed") {
+    return failDecision(call.tool, call.args, parsed.message, failOptions);
+  }
+  return parsed;
 }
 
 /** Forward one model call's token usage to the local spend ledger. Never rejects, never blocks. */

@@ -373,6 +373,8 @@ def _analyse_shell(command: str, call: ToolCall, deny_patterns: tuple[str, ...],
     parsed = _parsed(command)
     if getattr(parsed, "truncated", False):
         emit("input-too-large", "shell command has too many parts to inspect fully", "approve", always=True)
+    if getattr(parsed, "too_deep", False):
+        emit("input-too-nested", "shell command is nested too deeply (eval or sh -c) to inspect", "deny", always=True)
     for seg in parsed:
         head = os.path.basename(seg[0])
         args = seg[1:]

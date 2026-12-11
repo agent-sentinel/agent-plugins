@@ -14,7 +14,7 @@ telemetry, and installing the plugin makes no network calls.
 
 - macOS or Linux
 - OpenClaw 2026.12.7 or newer
-- Python 3.9 or newer on your `PATH` (the check itself is a small bundled Python program)
+- Python 3.9 or newer on your `PATH` (the check itself is a small bundled Python program). Without it, every tool call is blocked until you install it.
 
 ## Install
 

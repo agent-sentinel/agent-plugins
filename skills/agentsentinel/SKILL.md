@@ -75,4 +75,4 @@ AgentSentinel blocks your agent from running the commands that change AgentSenti
 
 ## If a check cannot run
 
-The plugin fails closed. If it cannot run its rules (a typo in the policy file, a crash), plain reads and web fetches go ahead and everything else is blocked with a message saying why. If Python is missing, nothing inspects reads and web fetches, so they all go ahead unchecked, and everything else is blocked. On Claude Code, Codex, Cursor and Grok Build, a check that takes too long is blocked for every tool, reads included. Install Python 3.9 or newer and the full rules apply again.
+The plugin fails closed. If it cannot run its rules (a typo in the policy file, a crash), plain reads and web fetches go ahead and everything else is blocked with a message saying why. If Python is missing, nothing can be checked, so every tool call is blocked until Python 3.9 or newer is installed. On Claude Code, Codex, Cursor and Grok Build, a check that takes too long is blocked for every tool, reads included. Install Python 3.9 or newer and the full rules apply again.

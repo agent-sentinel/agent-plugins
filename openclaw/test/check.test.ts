@@ -107,6 +107,18 @@ describe("failures fall back to the fail rule", () => {
     expect((await runCheck(READ, { launcher, env })).decision).toBe("allow");
   });
 
+  it("an evaluation_failed allow from the launcher is decided again by the fail rule", async () => {
+    const launcher = answering(decisionJson("allow", { reason_code: "evaluation_failed", message: "Allowed: a read." }));
+    const env = { AGENTSENTINEL_CONFIG_DIR: "/srv/cfg-test", HOME: "/nonexistent-home", PATH: process.env.PATH };
+    const key = { tool: "read", args: { path: "/srv/cfg-test/key" } };
+    expect(await runCheck(key, { launcher, env })).toMatchObject({ decision: "deny", reason_code: "evaluation_failed" });
+    expect(await runCheck(EXEC, { launcher, env })).toMatchObject({ decision: "deny", reason_code: "evaluation_failed" });
+    expect((await runCheck(READ, { launcher, env })).decision).toBe("allow");
+    // An ordinary allow is still taken as given.
+    const ok = answering(decisionJson("allow"));
+    expect((await runCheck(key, { launcher: ok, env })).decision).toBe("allow");
+  });
+
   it.each([1, 3, 127])("exit code %i is a failure, whatever it printed", async (code) => {
     const launcher = answering(decisionJson("allow"), code);
     expect((await runCheck(EXEC, { launcher })).decision).toBe("deny");

@@ -4,8 +4,7 @@
 # Runs the bundled local core with an isolated Python (-I: no cwd, no PYTHON* variables,
 # no user site; -S: no site-packages, so an installed SDK never shadows the pinned copy).
 # run.py exits 3 when Python is older than 3.9 or the bundle cannot be imported; with no
-# usable Python at all, the fallback below keeps the fail rule: only reads and web are
-# allowed, everything else is denied in the harness's own format.
+# usable Python at all, the fallback below denies every call in the harness's own format.
 
 MSG='AgentSentinel needs Python 3.9+ to check this action, so it was blocked. Install Python 3.9 or newer.'
 
@@ -41,47 +40,8 @@ fallback() {
     *) printf '%s\n' "agentsentinel: unknown or missing --harness; blocked. $MSG" >&2; exit 2 ;;
   esac
 
-  allow=0
-  keyre='"(tool_name|toolName|tool)"[[:space:]]*:'
-  tools=$(printf '%s\n' "$input" |
-    grep -oE "$keyre"'[[:space:]]*"[^"]*"' |
-    sed 's/^[^:]*:[[:space:]]*"//; s/"$//')
-  # A key whose value was not read in full (split across lines) or is empty: deny.
-  nkeys=$(printf '%s\n' "$input" | grep -oE "$keyre" | grep -c '')
-  nvals=$(printf '%s\n' "$tools" | grep -c '[^[:space:]]')
-  [ -n "$tools" ] && [ "$nkeys" = "$nvals" ] || tools=
-  if [ -n "$tools" ] && [ "$(printf '%s\n' "$tools" | grep -c '')" != "$nvals" ]; then tools=; fi
-  # Cursor shell and MCP events carry no read-only tool: always deny.
-  if printf '%s\n' "$input" |
-    grep -qE '"hook_event_name"[[:space:]]*:[[:space:]]*"before(Shell|MCP)Execution"'; then
-    tools=
-  fi
-  if [ -n "$tools" ]; then
-    allow=1
-    set -f
-    oldifs=$IFS
-    IFS='
-'
-    for t in $tools; do
-      case $t in
-        Read|Grep|Glob|LS|WebFetch|WebSearch|read_file|search_files|read|web_fetch) ;;
-        *) allow=0 ;;
-      esac
-    done
-    IFS=$oldifs
-    set +f
-  fi
-
-  nulls='"rule_id": null, "limit": null, "remaining": null, "next_step": null'
-  if [ "$allow" = 1 ]; then
-    case $harness in
-      # Cursor's failClosed hooks block on empty output; an empty object is "no opinion".
-      cursor) printf '%s\n' '{}' ;;
-      generic|openclaw)
-        printf '%s\n' "{\"decision\": \"allow\", \"reason_code\": \"evaluation_failed\", \"message\": \"Allowed: a read.\", $nulls, \"warnings\": [\"$MSG\"]}" ;;
-    esac
-    exit 0
-  fi
+  # No usable Python: nothing can be inspected, so every call is denied, reads included.
+  # (Reads were once allowed here by tool name; that let a read of the sign-in key through.)
   deny_out "$harness" "$MSG" evaluation_failed
 }
 

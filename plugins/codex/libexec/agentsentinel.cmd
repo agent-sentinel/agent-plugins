@@ -5,7 +5,7 @@ rem
 rem For check and usage, stdin is saved once and replayed to each interpreter. Only an exit
 rem code of 0 or 2 is an answer. Anything else (3 = too old or broken bundle, 9009 = the
 rem Store python alias, 1 = a crash) means no answer: try the next interpreter, then the
-rem PowerShell fallback (reads and web allowed, everything else denied); if that fails too,
+rem PowerShell fallback (every call denied); if that fails too,
 rem print a message and exit 2.
 rem
 rem Do not put %ERRORLEVEL% or %RC% inside a parenthesised block: cmd expands it when the
