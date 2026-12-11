@@ -38,7 +38,7 @@ A best-effort guard against a careless or overeager agent, not a security bounda
 | --- | --- | --- | --- |
 | Claude Code | `claude plugin marketplace add agent-sentinel/agent-plugins`, then `claude plugin install agentsentinel@agentsentinel` | Claude Code's own prompt | Not available (Claude Code does not report token usage to plugins) |
 | Codex | `codex plugin marketplace add agent-sentinel/agent-plugins`, then `codex plugin add agentsentinel@agentsentinel`, then trust the hooks in `/hooks` | Allow once from your terminal | On |
-| Cursor | Add `agent-sentinel/agent-plugins` in Cursor's plugin settings and install AgentSentinel | Cursor's prompt for MCP tools, allow once for the rest | Not available (Cursor does not report token usage to plugins) |
+| Cursor | Add `agent-sentinel/agent-plugins` in Cursor's plugin settings and install AgentSentinel | MCP tools: Cursor's prompt, per Cursor's documentation (not yet confirmed in a live session). Allow once for the rest | Not available (Cursor does not report token usage to plugins) |
 | Grok Build | `grok plugin marketplace add agent-sentinel/agent-plugins`, then `grok plugin install agentsentinel --trust` | Allow once from your terminal | Not available (Grok Build does not report token usage to plugins) |
 | Hermes Agent | `hermes plugins install agent-sentinel/agent-plugins/plugins/hermes --enable` | Hermes's own prompt | On |
 | OpenClaw (ClawHub) | `openclaw plugins install agentsentinel-openclaw --accept-capabilities` | An approval request in the chat the run came from | Opt in (needs `allowConversationAccess`) |

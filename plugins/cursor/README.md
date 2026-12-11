@@ -10,7 +10,7 @@ Add `agent-sentinel/agent-plugins` in Cursor's plugin settings and install Agent
 
 ## How it works here
 
-Cursor hooks run the plugin's bundled launcher (`libexec/agentsentinel`) before shell commands, MCP tool calls and other tool calls Cursor reports to hooks. MCP tools that need approval use Cursor's prompt; other actions that need approval are blocked with an "allow once" command you run yourself in a terminal. The daily spend cap is not available, because Cursor does not report token usage to plugins. Details: https://docs.agentsentinel.dev/plugins/cursor
+Cursor hooks run the plugin's bundled launcher (`libexec/agentsentinel`) before shell commands, MCP tool calls and other tool calls Cursor reports to hooks. For MCP tools that need approval, the plugin asks Cursor to show its own prompt, which Cursor's documentation says it does for MCP calls (not yet confirmed in a live Cursor session). Other actions that need approval are blocked with an "allow once" command you run yourself in a terminal. The daily spend cap is not available, because Cursor does not report token usage to plugins. Details: https://docs.agentsentinel.dev/plugins/cursor
 
 ## Network and credentials
 
