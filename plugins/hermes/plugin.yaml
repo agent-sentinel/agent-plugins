@@ -1,5 +1,6 @@
 name: agentsentinel
 version: "0.1.2"
+requires_hermes: ">=0.21.6"
 description: "Caps what your agent can spend and blocks destructive actions. Free, local, no account."
 provides_hooks:
   - pre_tool_call
